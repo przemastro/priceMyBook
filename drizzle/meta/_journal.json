@@ -1,0 +1,48 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1793464483195,
+      "tag": "0000_cultured_mastermind",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1793790811849,
+      "tag": "0001_handy_doctor_spectrum",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1793791948481,
+      "tag": "0002_mature_whiplash",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1793792620103,
+      "tag": "0003_overrated_bulldozer",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1793793266749,
+      "tag": "0004_loving_lady_vermin",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1793793814111,
+      "tag": "0005_goofy_ted_forrester",
+      "breakpoints": true
+    }
+  ]
+}
