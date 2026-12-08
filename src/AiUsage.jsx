@@ -1,0 +1,21 @@
+import React,{useEffect,useState} from 'react';
+import {Sparkles} from 'lucide-react';
+const usd=value=>new Intl.NumberFormat('pl-PL',{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:4}).format(value||0);
+const number=value=>new Intl.NumberFormat('pl-PL').format(value||0);
+export function UsageSummary({usage,compact=false}){
+ if(!usage)return null;
+ if(!usage.canViewCosts)return <div className="ai-usage"><div className="data-row"><span>Pozostało dzisiaj</span><strong>{usage.dailyRemaining} z {usage.dailyLimit} wywołań</strong></div><div className="data-row"><span>Pozostało w tym miesiącu</span><strong>{usage.monthlyRemaining} z {usage.monthlyLimit} wywołań</strong></div>{!compact&&<><p className="fineprint">Wykorzystano: {usage.dailyUsed} dzisiaj i {usage.monthlyUsed} w tym miesiącu. Asystent i analiza zdjęć korzystają z tych samych limitów. Próby zakończone błędem także zużywają wywołanie.</p><p className="fineprint">Odnowienie dzienne: {new Date(usage.dailyResetsAt).toLocaleString('pl-PL')}. Odnowienie miesięczne: {new Date(usage.monthlyResetsAt).toLocaleString('pl-PL')}.</p></>}{usage.available===false&&<p className="notice">AI jest obecnie niedostępne lub Twój limit został wykorzystany.</p>}</div>;
+ const percent=Math.min(100,usage.limitUsd?usage.usedUsd/usage.limitUsd*100:0);
+ return <div className={compact?'ai-usage compact':'ai-usage'}><div className="usage-head"><strong>{usd(usage.usedUsd)} z {usd(usage.limitUsd)}</strong><span>{Math.round(percent)}%</span></div><div className="usage-bar" role="progressbar" aria-label="Miesięczny budżet funkcji AI" aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(percent)}><span style={{width:percent+'%'}}/></div>{compact?<p className="fineprint">Pozostało {usd(usage.remainingUsd)} · dzisiaj {usage.dailyUsed}/{usage.dailyLimit} wywołań</p>:<>{usage.costsUsd&&<div aria-label="Koszty według funkcji">
+ <div className="data-row"><span>Rozmowy głosowe</span><strong>{usd(usage.costsUsd.voice)}</strong></div>
+ <div className="data-row"><span>Analiza zdjęć</span><strong>{usd(usage.costsUsd.photos)}</strong></div>
+ <div className="data-row"><span>Asystent tekstowy</span><strong>{usd(usage.costsUsd.assistant)}</strong></div>
+ {usage.costsUsd.other>0&&<div className="data-row"><span>Pozostałe koszty</span><strong>{usd(usage.costsUsd.other)}</strong></div>}
+ </div>}<div className="usage-stats"><div><strong>{usage.analyses||0}</strong><span>analiz zdjęć</span></div><div><strong>{usage.assistantQuestions||0}</strong><span>pytań</span></div><div><strong>{number(usage.inputTokens)}</strong><span>tokenów wejścia</span></div><div><strong>{number(usage.outputTokens)}</strong><span>tokenów wyjścia</span></div></div><p className="fineprint">Pozostało {usd(usage.remainingUsd)}. Limit odnawia się {new Date(usage.resetsAt).toLocaleDateString('pl-PL')}. Kwoty obejmują także rezerwacje na trwające lub niektóre nieudane wywołania.</p></>}</div>;
+}
+export default function AiUsage(){
+ const [data,setData]=useState(null),[error,setError]=useState('');
+ useEffect(()=>{const c=new AbortController();fetch('/api/condition',{signal:c.signal}).then(async r=>{const body=await r.json();if(!r.ok)throw new Error(body.message);setData(body);}).catch(e=>{if(!c.signal.aborted)setError(e.message);});return()=>c.abort();},[]);
+ const admin=data?.usage?.canViewCosts===true;
+ return <><span className="eyebrow">{admin?'Panel właściciela':'Twoje limity'}</span><h1>{admin?'Kontrola kosztów AI.':'Wywołania AI.'}</h1><section className="panel ai-budget-section"><span className="eyebrow"><Sparkles size={16}/> {admin?'Globalny budżet OpenAI':'Twój limit AI'}</span><h2>Analiza zdjęć i asystent</h2>{error?<p className="fineprint">Nie udało się pobrać licznika: {error}</p>:data?<><UsageSummary usage={data.usage}/>{admin&&<><p className="fineprint">Model: {data.usage?.model}. Globalny limit {usd(data.usage?.limitUsd)} obejmuje wszystkich użytkowników aplikacji. Kwota uwzględnia rezerwacje trwających i nieudanych wywołań. To limit aplikacji, a nie saldo konta OpenAI.</p><p className="fineprint">Twoje wywołania: {data.usage.dailyUsed}/{data.usage.dailyLimit} dziennie i {data.usage.monthlyUsed}/{data.usage.monthlyLimit} miesięcznie.</p></>}</>:<p role="status">Wczytuję wykorzystanie…</p>}</section></>;
+}

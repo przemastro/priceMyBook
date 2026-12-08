@@ -1,0 +1,17 @@
+import React,{useEffect,useState,useCallback,useRef} from 'react';
+import {Bell,X,CheckCheck} from 'lucide-react';
+import {libraryRequest} from './data.js';
+export default function Notifications({owner,onOpenBook,onAccount}){
+ const ownerRef=useRef(owner);ownerRef.current=owner;
+ const [open,setOpen]=useState(false),[data,setData]=useState(null),[error,setError]=useState(''),[busy,setBusy]=useState(false);
+ const refresh=useCallback(async()=>{if(!owner)return;try{const result=await libraryRequest('/api/notifications');if(ownerRef.current===owner){setData(result);setError('');}}catch(e){if(ownerRef.current===owner)setError(e.message);}},[owner]);
+ useEffect(()=>{setData(null);setOpen(false);setError('');if(!owner)return;let alive=true;
+  const update=()=>{if(alive&&document.visibilityState!=='hidden')refresh();};update();
+  const timer=setInterval(update,45000);window.addEventListener('focus',update);window.addEventListener('aestilibrum:notifications',update);
+  return()=>{alive=false;clearInterval(timer);window.removeEventListener('focus',update);window.removeEventListener('aestilibrum:notifications',update);};
+ },[owner,refresh]);
+ useEffect(()=>{if(!open)return;const close=e=>{if(e.key==='Escape')setOpen(false);};window.addEventListener('keydown',close);return()=>window.removeEventListener('keydown',close);},[open]);
+ async function read(item){setBusy(true);try{await libraryRequest('/api/notifications',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(item)});await refresh();}catch(e){setError(e.message);}finally{setBusy(false);}}
+ if(!owner)return null;
+ return <div className="notification-control"><button type="button" className="icon-button notification-bell" aria-label={'Powiadomienia'+(data?.unread?': '+data.unread+' nieprzeczytanych':'')} aria-expanded={open} aria-controls="notification-panel" onClick={()=>{setOpen(!open);if(!open)refresh();}}><Bell size={20}/>{data?.unread>0&&<span className="notification-count" aria-hidden="true">{data.unread>99?'99+':data.unread}</span>}</button>{open&&<section id="notification-panel" className="notification-panel" aria-label="Powiadomienia"><div className="section-head"><h2>Powiadomienia</h2><button className="icon-button" aria-label="Zamknij powiadomienia" onClick={()=>setOpen(false)}><X size={20}/></button></div>{error&&<p className="alert" role="alert">{error} <button className="text-button" onClick={refresh}>Odśwież</button></p>}{!data&&!error&&<p role="status">Wczytuję powiadomienia…</p>}{data&&<>{data.unread>0&&<button type="button" className="text-button" disabled={busy} onClick={()=>read({all:true,before:data.before})}><CheckCheck size={16}/>Oznacz dotychczasowe jako przeczytane</button>}{!data.items.length&&<p>Nie masz jeszcze powiadomień.</p>}<ul className="notification-list">{data.items.map(item=><li className={'notification-item'+(!item.readAt?' unread':'')} key={item.id}><strong>{item.title}</strong><p>{item.body}</p><small>{new Date(item.createdAt).toLocaleString('pl-PL')}</small><div>{!item.readAt&&<button className="text-button" disabled={busy} onClick={()=>read({id:item.id})}>Oznacz jako przeczytane</button>}{item.bookId&&<button className="text-button" onClick={()=>{onOpenBook(item.bookId);setOpen(false);}}>Otwórz książkę</button>}{item.kind==='quota'&&<button className="text-button" onClick={()=>{onAccount();setOpen(false);}}>Sprawdź limit</button>}</div></li>)}</ul><p className="fineprint">Pokazujemy 100 ostatnich zdarzeń. Powiadomienia są dostępne w aplikacji.</p></>}</section>}</div>;
+}

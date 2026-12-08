@@ -1,0 +1,8 @@
+import React,{useState} from 'react';
+import {amazonApi} from './amazon-api.js';
+import {amazonComparisons} from './amazon-valuation.js';
+export default function AmazonLookup({isbn,onOffers,disabled=false,onBusy}){
+ const [busy,setBusy]=useState(false),[candidates,setCandidates]=useState(null),[error,setError]=useState('');
+ async function run(task){setBusy(true);onBusy?.(true);setError('');try{await task();}catch(e){setError(e.message);}finally{setBusy(false);onBusy?.(false);}}
+ return <section className="panel"><h2>Pobierz ceny z Amazon.pl</h2><p className="fineprint">Wyszukanie: do 1 zapytania. Potwierdzenie wybranego wydania i pobranie ofert: do 2 kolejnych. Zapisane wyniki nie zużywają limitu. Odpowiedź może potrwać do 60 sekund na zapytanie.</p><button className="secondary" disabled={disabled||busy||!isbn} onClick={()=>run(async()=>{setCandidates(null);const r=await amazonApi('lookup',{isbn});setCandidates(r.candidates);})}>{busy?'Pobieram…':'Znajdź wydanie w Amazon.pl'}</button>{candidates?.length===0&&<div className="notice" role="status"><strong>Nie znaleziono wydania w Amazon.pl.</strong><p>Nie mamy danych do automatycznej wyceny. Możesz poniżej dodać własne porównania albo zapisać książkę bez wyceny.</p></div>}{candidates?.map(p=><div className="amazon-candidate" key={p.asin}><strong>{p.title}</strong><p>{p.price} {p.currency}</p><button className="secondary" disabled={disabled||busy} onClick={()=>run(async()=>{const r=await amazonApi('offers',{isbn,asin:p.asin});onOffers(amazonComparisons(r));setCandidates(null);})}>Potwierdź ISBN i wyceń</button></div>)}{error&&<p className="alert" role="alert">{error}</p>}</section>;
+}
