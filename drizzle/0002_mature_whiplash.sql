@@ -1,0 +1,5 @@
+CREATE TABLE `library_drafts` (
+	`owner` text PRIMARY KEY NOT NULL,
+	`payload` text,
+	`revision` integer DEFAULT 0 NOT NULL
+);
