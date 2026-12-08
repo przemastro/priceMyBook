@@ -1,9 +1,25 @@
 # Aestilibrum / Price My Book
 
-Aestilibrum is an application for identifying and valuing books, reviewing their condition, tracking collections, and exploring market data.
+Aestilibrum is a React progressive web app for identifying and valuing books, reviewing their condition, managing a personal library, and tracking sales and finances.
 
-## Source snapshot
+## Get started
 
-The full application source, including its original directory structure and project documentation, is available in [aestilibrum-source.zip](./aestilibrum-source.zip). Extract the archive to work with the project. Setup instructions and the example environment file are included in the archive.
 
-This repository is the application workspace. QA Assistant and its design diagrams live separately in [przemastro/Sandbox](https://github.com/przemastro/Sandbox).
+npm ci
+npm test
+npm run build
+
+Create a local .env from .env.example only if you need external integrations. Keep secrets out of Git; configure deployment secrets in the hosting environment.
+
+## Repository map
+
+- src/ — application UI and client-side features
+- app/, server/, worker/ — hosted routes and server integrations
+- db/, drizzle/ — database schema and migrations
+- public/ — PWA assets
+- test/ — automated regression tests
+- supabase/ — legacy migration and configuration files
+
+The full application source lives directly in these directories; no archive extraction is needed.
+
+QA Assistant and its design diagrams are maintained separately in [przemastro/Sandbox](https://github.com/przemastro/Sandbox).
